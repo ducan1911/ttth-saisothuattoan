@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Bài Giảng Tương Tác: Sai Số, Thuật Toán & Sơ Đồ Khối</title>
+    
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reset.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/theme/simple.min.css" id="theme">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={corePlugins:{preflight:false}}</script>
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600&display=swap');
+        body { font-family: 'Open Sans', sans-serif; overflow: hidden; }
+        h1, h2, h3, .nav-title { font-family: 'Montserrat', sans-serif; }
+        
+        /* Tab Control */
+        .tab-pane { display: none; height: 100%; flex-direction: column; }
+        .tab-pane.active { display: flex; }
+        
+        /* Navbar Buttons */
+        .tab-btn { transition: all 0.2s ease; border-bottom: 3px solid transparent; }
+        .tab-btn:hover { background-color: rgba(255,255,255,0.1); }
+        .tab-btn.active { color: #60a5fa; border-bottom: 3px solid #60a5fa; background-color: rgba(255,255,255,0.1); }
+
+        /* Canvas background */
+        .canvas-container {
+            position: relative;
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Hiệu ứng nhấp nháy cho nút Start */
+        @keyframes pulse-border-indigo {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+        @keyframes pulse-border-emerald {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes pulse-border-blue {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+        
+        .pulse-indigo { animation: pulse-border-indigo 2s infinite; }
+        .pulse-emerald { animation: pulse-border-emerald 2s infinite; }
+        .pulse-blue { animation: pulse-border-blue 2s infinite; }
+    
+        .reveal {
+            font-family: 'Nunito Sans', sans-serif;
+            color: #334155;
+            background-color: #f8fafc;
+        }
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            color: #0f172a;
+            text-transform: none;
+        }
+        .reveal h1 { font-size: 2.5em; color: #1e3a8a; line-height: 1.2; }
+        .reveal h2 { font-size: 1.8em; border-left: 8px solid #3b82f6; padding-left: 20px; text-align: left; margin-bottom: 40px; }
+        .reveal h3 { font-size: 1.4em; color: #2563eb; }
+        .reveal p, .reveal li { font-size: 0.9em; line-height: 1.6; text-align: left; }
+        
+        .center-text { text-align: center !important; }
+        .highlight-text { color: #e11d48; font-weight: bold; }
+        .blue-text { color: #2563eb; font-weight: bold; }
+        .green-text { color: #16a34a; font-weight: bold; }
+
+        /* Bố cục lưới */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+
+        /* Các Box thông tin */
+        .info-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .info-box.warning { border-left: 6px solid #e11d48; background-color: #fff1f2; }
+        .info-box.success { border-left: 6px solid #16a34a; background-color: #f0fdf4; }
+        .info-box.info { border-left: 6px solid #3b82f6; background-color: #eff6ff; }
+
+        /* Icon styling */
+        .icon-large { font-size: 2.5em; color: #3b82f6; margin-bottom: 15px; }
+
+        /* Code block override */
+        .reveal pre { width: 100%; box-shadow: 0 10px 20px rgba(0,0,0,0.2); border-radius: 8px; }
+        .reveal pre code { font-size: 1.1em; padding: 20px; max-height: 500px; }
+
+        /* Flowchart Shapes in CSS (Dành cho slide lý thuyết) */
+        .shape { display: inline-flex; justify-content: center; align-items: center; padding: 10px 20px; margin: 10px; font-weight: bold; font-size: 0.8em; color: white; min-width: 150px; text-align: center;}
+        .shape.oval { border-radius: 50px; background: #3b82f6; }
+        .shape.parallelogram { transform: skew(-20deg); background: #10b981; }
+        .shape.parallelogram span { transform: skew(20deg); }
+        .shape.rectangle { background: #8b5cf6; }
+        .shape.diamond { background: #f59e0b; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); height: 80px; width: 120px; padding: 0;}
+
+        /* Cuộn nội dung nếu slide quá dài */
+        .reveal .slides section { max-height: 100vh; overflow-y: auto !important; overflow-x: hidden; }
+        .reveal .slides section::-webkit-scrollbar { width: 6px; }
+        .reveal .slides section::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+        /* -------------------------------------
+           STYLE RIÊNG CHO CANVAS CONTAINER
+           ------------------------------------- */
+        .canvas-bg {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .canvas-ui { font-family: 'Open Sans', sans-serif; }
+        
+        @keyframes pulse-indigo {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+        @keyframes pulse-emerald {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes pulse-blue {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+        .animate-pulse-indigo { animation: pulse-indigo 2s infinite; }
+        .animate-pulse-emerald { animation: pulse-emerald 2s infinite; }
+        .animate-pulse-blue { animation: pulse-blue 2s infinite; }
+    
+/* Preflight thu nhỏ, chỉ áp dụng cho các tab mô phỏng (để không phá style Reveal) */
+.sim-pane *,.sim-pane ::before,.sim-pane ::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+.sim-pane h1,.sim-pane h2,.sim-pane h3,.sim-pane p{margin:0;font-weight:inherit}
+.sim-pane h1,.sim-pane h2,.sim-pane h3{font-size:inherit}
+.sim-pane button,.sim-pane input{font:inherit;color:inherit;margin:0}
+.sim-pane button{background:transparent;cursor:pointer;border:0}
+.sim-pane input{border-width:1px}
+.sim-pane .border,.sim-pane .border-l,.sim-pane .border-r,.sim-pane .border-b,.sim-pane .border-t{border-style:solid}
+.sim-pane .hidden{display:none!important}
+body{font-family:'Open Sans',sans-serif}
+.tab-pane>.reveal{flex:1 1 auto;min-height:0;width:100%}
+.nav-title,.tab-btn{font-family:'Montserrat',sans-serif}
+
+/* ===== Responsive / điện thoại ===== */
+.sim-canvas canvas{max-width:100%;height:auto;display:block}
+.sim-canvas>div{max-width:100%}
+.tab-btn{white-space:nowrap}
+button,input{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%}
+
+/* --- Điện thoại / tablet nhỏ (dọc): thanh tab dưới đáy kiểu app --- */
+@media (max-width:900px){
+  .app-nav{order:2;box-shadow:0 -4px 14px rgba(0,0,0,.18)!important;padding-bottom:env(safe-area-inset-bottom,0)}
+  main{order:1}
+  .nav-inner{padding:0!important;height:58px!important}
+  .nav-brand{display:none!important}
+  .nav-tabs{width:100%;space-x:0}
+  .nav-tabs>*+*{margin-left:0!important}
+  .tab-btn{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:0 2px!important;font-size:11px!important;line-height:1.1;border-bottom:0!important;border-top:3px solid transparent}
+  .tab-btn i{margin:0!important;font-size:19px}
+  .tab-btn.active{border-top-color:#60a5fa}
+
+  .sim-pane{overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f1f5f9}
+  .sim-pane>header{padding:10px 14px!important}
+  .sim-pane>header h1{font-size:16px!important;line-height:1.25}
+  .sim-pane>header p{font-size:12px!important;margin-top:2px}
+  .sim-row{flex-direction:column!important;overflow:visible!important;flex:none!important}
+  .sim-canvas{padding:12px 10px!important;flex:none!important;display:flex}
+  .sim-canvas>div{width:100%;border-radius:14px!important}
+  .sim-canvas canvas{width:100%!important;height:auto!important}
+  .sim-side{width:100%!important;border-left:0!important;border-top:1px solid #e2e8f0;flex:none!important;border-radius:18px 18px 0 0;margin-top:-4px}
+  .sim-side>div:first-child{padding:16px!important}
+  .sim-side>div:last-child{padding:16px!important;min-height:200px}
+  .sim-side button{min-height:46px;font-size:15px}
+  .sim-side input{font-size:16px;min-height:44px}
+  .sim-side [id$="-log"]{min-height:150px;max-height:230px;font-size:12px!important}
+
+  /* Slide */
+  .reveal .slides section{max-height:none!important;overflow:visible!important;padding:0 6px}
+  .reveal .grid-2{grid-template-columns:1fr!important;gap:14px}
+  .reveal h1{font-size:2em!important}
+  .reveal h2{font-size:1.45em!important;margin-bottom:22px!important;padding-left:14px!important;border-left-width:6px!important}
+  .reveal h3{font-size:1.2em!important}
+  .reveal p,.reveal li{font-size:.95em!important}
+  .reveal .info-box{padding:18px!important}
+  .reveal .controls{transform:scale(.75);transform-origin:right bottom}
+  .reveal .slide-number{font-size:12px;background:rgba(255,255,255,.7)}
+}
+
+/* --- Điện thoại xoay ngang: canvas bên trái, điều khiển bên phải --- */
+@media (max-width:950px) and (orientation:landscape) and (max-height:520px){
+  .app-nav{order:0;padding-bottom:0;box-shadow:0 2px 8px rgba(0,0,0,.2)!important}
+  .nav-inner{height:40px!important}
+  .tab-btn{flex-direction:row;gap:6px;font-size:12px!important;border-top:0!important;border-bottom:3px solid transparent!important}
+  .tab-btn i{font-size:13px}
+  .tab-btn.active{border-bottom-color:#60a5fa!important}
+  .sim-pane{overflow:hidden}
+  .sim-pane>header{display:none!important}
+  .sim-row{flex-direction:row!important;flex:1 1 auto!important;overflow:hidden!important;min-height:0}
+  .sim-canvas{flex:1 1 auto!important;min-width:0;padding:8px!important;justify-content:center;align-items:center}
+  .sim-canvas>div{width:auto}
+  .sim-canvas canvas{width:auto!important;max-height:calc(100dvh - 64px);max-width:100%}
+  .sim-side{width:300px!important;border-top:0;border-left:1px solid #e2e8f0!important;border-radius:0;margin:0;overflow-y:auto}
+  .sim-side>div:first-child{padding:10px!important}
+  .sim-side>div:last-child{padding:10px!important;min-height:120px}
+  .sim-side button{min-height:40px}
+  .reveal .grid-2{grid-template-columns:1fr 1fr!important}
+}
+</style>
+</head>
+<body class="bg-slate-100 flex flex-col" style="height:100vh;height:100dvh">
+
+    <!-- Navbar Toàn Cục -->
+    <nav class="app-nav bg-slate-900 text-white shadow-lg z-50 flex-shrink-0 relative">
+        <div class="px-6 flex justify-between items-center h-16 nav-inner">
+            <div class="nav-title font-bold text-xl flex items-center nav-brand">
+                <i class="fa-solid fa-layer-group text-blue-400 mr-3 text-2xl"></i> 
+                Hệ Thống Bài Giảng Tương Tác
+            </div>
+            <div class="flex h-full space-x-1 nav-tabs">
+                <button onclick="switchTab('tab-slides')" id="btn-tab-slides" class="tab-btn active border-0 bg-transparent text-white cursor-pointer text-base px-5 h-full font-semibold flex items-center">
+                    <i class="fa-solid fa-person-chalkboard mr-2"></i> Lý Thuyết
+                </button>
+                <button onclick="switchTab('tab-c1')" id="btn-tab-c1" class="tab-btn border-0 bg-transparent text-white cursor-pointer text-base px-5 h-full font-semibold flex items-center">
+                    <i class="fa-solid fa-1 mr-2"></i> Tuần Tự
+                </button>
+                <button onclick="switchTab('tab-c2')" id="btn-tab-c2" class="tab-btn border-0 bg-transparent text-white cursor-pointer text-base px-5 h-full font-semibold flex items-center">
+                    <i class="fa-solid fa-2 mr-2"></i> Rẽ Nhánh
+                </button>
+                <button onclick="switchTab('tab-c3')" id="btn-tab-c3" class="tab-btn border-0 bg-transparent text-white cursor-pointer text-base px-5 h-full font-semibold flex items-center">
+                    <i class="fa-solid fa-3 mr-2"></i> Vòng Lặp
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 relative overflow-hidden bg-slate-200">
+        
+        <!-- ========================================== -->
+        <!-- TAB 0: LÝ THUYẾT (Reveal.js Iframe)        -->
+        <!-- ========================================== -->
+        <div id="tab-slides" class="tab-pane active">
+            <div class="reveal" id="deck"><div class="slides">
+
+            <!-- ==========================================
+                 TITLE SLIDE
+                 ========================================== -->
+            <section class="center-text">
+                <i class="fa-solid fa-microchip icon-large" style="font-size: 4em;"></i>
+                <h1 style="margin-top: 20px;">Khoa Học Máy Tính Cơ Bản</h1>
+                <h3 style="color: #475569; margin-bottom: 40px;">Sai Số, Thuật Toán & Tư Duy Sơ Đồ Khối</h3>
+                <div class="info-box info" style="display: inline-block; padding: 15px 30px;">
+                    <p style="margin: 0; text-align: center; font-weight: 600;">Khám phá cách máy tính "suy nghĩ" và nghệ thuật ra lệnh cho máy tính.</p>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PHẦN 1: SAI SỐ
+                 ========================================== -->
+            <section class="center-text" data-background-color="#1e293b">
+                <h2 style="color: white; border-color: #38bdf8; text-align: center; border: none;">PHẦN 1</h2>
+                <h1 style="color: #38bdf8;">KHI MÁY TÍNH "DỐT TOÁN"</h1>
+                <p style="color: #cbd5e1; text-align: center;">Sự thật về độ chính xác tuyệt đối của máy tính.</p>
+            </section>
+
+            <section>
+                <h2>1. Cú sốc đầu tiên của Lập trình viên</h2>
+                <p>Hãy thử một phép cộng đơn giản mà học sinh Tiểu học cũng làm được:</p>
+                <div class="info-box center-text fragment">
+                    <h3 class="blue-text" style="font-size: 2em; margin: 0;">0.1 + 0.2 = ?</h3>
+                </div>
+                <p class="fragment">Tuy nhiên, khi ta đưa phép toán này vào các ngôn ngữ lập trình như Python, JavaScript, C++, C#...</p>
+                <div class="info-box warning fragment">
+                    <p class="center-text" style="margin:0;">Kết quả máy tính trả về không phải 0.3, mà là:</p>
+                    <h3 class="highlight-text center-text" style="font-size: 1.8em; margin: 10px 0 0 0;">0.30000000000000004</h3>
+                </div>
+            </section>
+
+            <section>
+                <h2>2. Tại sao máy tính tính sai?</h2>
+                <div class="grid-2">
+                    <div>
+                        <ul style="font-size: 0.9em;">
+                            <li class="fragment"><strong>Thế giới Nhị phân (0 & 1):</strong> Máy tính không hiểu hệ thập phân (cơ số 10) của con người. Số 0.1 khi chuyển sang hệ nhị phân biến thành một <em>phân số tuần hoàn dài vô tận</em>.</li>
+                            <li class="fragment"><strong>Bộ nhớ có giới hạn:</strong> Chip nhớ của máy tính giống như một "chiếc hộp" có kích thước cố định (ví dụ: chỉ chứa tối đa 64 bit).</li>
+                            <li class="fragment"><strong>Sự cắt gọt:</strong> Vì "hộp" không chứa nổi sự vô tận, máy tính buộc phải cắt bỏ phần đuôi dư thừa. Việc này sinh ra một sai lệch cực nhỏ, gọi là <strong class="highlight-text">Sai Số (Floating-point error)</strong>.</li>
+                        </ul>
+                    </div>
+                    <div class="fragment">
+                        <svg viewBox="0 0 400 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Số 0.1 trong 64 bit" style="width:100%;background:#fff;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,.2);font-family:Montserrat,Arial,sans-serif">
+<text x="200" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">0.1 (thập phân) → nhị phân vô tận</text>
+<text x="200" y="48" text-anchor="middle" font-size="13" font-family="monospace" fill="#2563eb">0.0001100110011001100110011…</text>
+<text x="200" y="74" text-anchor="middle" font-size="11" fill="#64748b">↓ hộp nhớ 64 bit: cắt phần đuôi</text>
+<rect x="20" y="90" width="30" height="40" fill="#ef4444"/><rect x="50" y="90" width="100" height="40" fill="#f59e0b"/><rect x="150" y="90" width="230" height="40" fill="#3b82f6"/>
+<text x="35" y="115" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">1</text>
+<text x="100" y="115" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">11 bit</text>
+<text x="265" y="115" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">52 bit</text>
+<text x="35" y="148" text-anchor="middle" font-size="10" fill="#475569">dấu</text><text x="100" y="148" text-anchor="middle" font-size="10" fill="#475569">mũ</text><text x="265" y="148" text-anchor="middle" font-size="10" fill="#475569">phần định trị</text>
+<text x="200" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#e11d48">≈ 0.1000000000000000055…</text></svg>
+                        <p style="text-align: center; font-size: 0.6em; color: #64748b;">(Máy tính chỉ có thể lưu trữ con số xấp xỉ gần nhất)</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>3. Hậu quả khi Sai số bị dồn tích</h2>
+                <p>Một sai lệch $0.00000000000000004$ nghe có vẻ vô hại, nhưng khi bị khuếch đại, nó tạo ra thảm họa:</p>
+                <div class="grid-2 mt-4">
+                    <div class="info-box fragment">
+                        <i class="fa-solid fa-gamepad icon-large"></i>
+                        <h4>Trong Game (Minecraft)</h4>
+                        <p>Lỗi <strong>"Far Lands"</strong> huyền thoại. Khi người chơi đi bộ 12.5 triệu block, tọa độ quá lớn cộng dồn sai số khiến thuật toán vẽ bản đồ bị vỡ vụn. Các khối block biến dạng, nhân vật lọt khe rơi tự do.</p>
+                    </div>
+                    <div class="info-box fragment">
+                        <i class="fa-solid fa-building-columns icon-large"></i>
+                        <h4>Trong Tài chính - Ngân hàng</h4>
+                        <p>Một giao dịch tính sai lệch 0.01 đồng. Nhưng nếu ngân hàng xử lý 100 triệu giao dịch/ngày, sai số này sẽ làm thất thoát hàng triệu đô la của hệ thống.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PHẦN 2: THUẬT TOÁN
+                 ========================================== -->
+            <section class="center-text" data-background-color="#0f172a">
+                <h2 style="color: white; border-color: #10b981; text-align: center; border: none;">PHẦN 2</h2>
+                <h1 style="color: #10b981;">THUẬT TOÁN (ALGORITHM)</h1>
+                <p style="color: #cbd5e1; text-align: center;">Ngôn ngữ chung giữa con người và máy tính.</p>
+            </section>
+
+            <section>
+                <h2>1. Bản chất của Thuật toán</h2>
+                <div class="info-box info">
+                    <p style="font-size: 1.1em; font-weight: 600; text-align: center; margin: 0;">Thuật toán chỉ đơn giản là: "Một bản hướng dẫn thực hiện từng bước một để giải quyết một vấn đề cụ thể".</p>
+                </div>
+                <div class="grid-2 fragment">
+                    <div>
+                        <h3>Ví dụ: Thuật toán nấu mì tôm</h3>
+                        <ol>
+                            <li>Bóc gói mì và các túi gia vị.</li>
+                            <li>Cho vắt mì và gia vị vào bát.</li>
+                            <li>Đổ nước sôi ngập vắt mì.</li>
+                            <li>Đậy nắp, đợi 3 phút.</li>
+                            <li>Mở nắp, trộn đều và ăn.</li>
+                        </ol>
+                    </div>
+                    <div class="info-box warning fragment">
+                        <h4 class="highlight-text"><i class="fa-solid fa-triangle-exclamation"></i> Máy tính rất ngốc!</h4>
+                        <p>Máy tính không biết tự suy luận. Nó làm y hệt những gì bạn viết. Nếu bạn đổi chỗ bước 3 lên trước bước 1 (Đổ nước sôi trước khi bóc mì), máy tính sẽ đổ nước sôi lênh láng ra bàn!</p>
+                        <p><strong>=> Thứ tự là sống còn.</strong></p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>2. Quy ước 4 Hình khối cơ bản</h2>
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;" class="fragment">
+                    <tr style="border-bottom: 1px solid #cbd5e1;">
+                        <td style="padding: 10px; text-align: center;"><div class="shape oval">BẮT ĐẦU / KẾT THÚC</div></td>
+                        <td style="padding: 10px; font-size: 0.85em;"><strong>Hình Oval (Bầu dục):</strong> Đặt ở hai đầu sơ đồ. Báo hiệu điểm bắt đầu và điểm dừng của thuật toán.</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #cbd5e1;">
+                        <td style="padding: 10px; text-align: center;"><div class="shape parallelogram"><span>NHẬP / XUẤT</span></div></td>
+                        <td style="padding: 10px; font-size: 0.85em;"><strong>Hình Bình hành:</strong> Đại diện cho tương tác. Nhập (Input) dữ liệu vào, hoặc In kết quả (Output) ra màn hình.</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #cbd5e1;">
+                        <td style="padding: 10px; text-align: center;"><div class="shape rectangle">TÍNH TOÁN / GÁN</div></td>
+                        <td style="padding: 10px; font-size: 0.85em;"><strong>Hình Chữ nhật:</strong> Các phép xử lý diễn ra bên trong máy tính (Cộng trừ, gán biến). Người dùng không thấy bước này.</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; text-align: center;"><div class="shape diamond"><span>ĐIỀU KIỆN ?</span></div></td>
+                        <td style="padding: 10px; font-size: 0.85em;"><strong>Hình Thoi:</strong> Chứa câu hỏi logic. Luôn đẻ ra 2 nhánh rõ ràng: <strong>ĐÚNG (True)</strong> và <strong>SAI (False)</strong>.</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- ==========================================
+                 PHẦN 4: 3 CẤU TRÚC ĐIỀU KHIỂN
+                 ========================================== -->
+            <section class="center-text" data-background-color="#451a03">
+                <h2 style="color: white; border-color: #f59e0b; text-align: center; border: none;">PHẦN 3</h2>
+                <h1 style="color: #f59e0b;">3 CẤU TRÚC LẬP TRÌNH CỐT LÕI</h1>
+                <p style="color: #fde68a; text-align: center;">Mọi phần mềm trên thế giới đều được xây dựng từ 3 viên gạch này.</p>
+            </section>
+
+            <!-- ================= BÀI 1: LÝ THUYẾT ================= -->
+            <section>
+                <h2>1. Cấu trúc Tuần tự (Sequence)</h2>
+                <p>Là cấu trúc đơn giản nhất. Các bước được thực hiện lần lượt từ trên xuống dưới, không bỏ sót bước nào, không quay đầu lại.</p>
+                <div class="grid-2">
+                    <div class="info-box info fragment">
+                        <h4 class="blue-text">Bài toán 1: Tính ĐTB</h4>
+                        <p>Viết thuật toán tính Điểm Trung Bình của 2 môn Toán và Văn.</p>
+                        <ol style="font-size: 0.9em;">
+                            <li><strong>(Oval):</strong> Bắt đầu</li>
+                            <li><strong>(Bình hành):</strong> Nhập điểm Toán, Văn</li>
+                            <li><strong>(Chữ nhật):</strong> Tính <code>ĐTB = (T+V)/2</code></li>
+                            <li><strong>(Bình hành):</strong> In ra màn hình ĐTB</li>
+                            <li><strong>(Oval):</strong> Kết thúc</li>
+                        </ol>
+                    </div>
+                    <div class="center-text fragment">
+                        <svg viewBox="0 0 260 250" xmlns="http://www.w3.org/2000/svg" role="img" style="max-height:260px;background:#fff;border-radius:10px;padding:10px;font-family:Montserrat,Arial,sans-serif;font-size:12px;font-weight:600" aria-label="Sơ đồ khối tuần tự"><defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><rect x="75" y="10" width="110" height="30" rx="15" fill="#3b82f6"/><text x="130" y="29" text-anchor="middle" fill="#fff">Bắt đầu</text><line x1="130" y1="40" x2="130" y2="60" stroke="#475569" stroke-width="2" marker-end="url(#a1)" /><polygon points="65,90 78,60 195,60 182,90" fill="#10b981"/><text x="130" y="79" text-anchor="middle" fill="#fff">Nhập Toán, Văn</text><line x1="130" y1="90" x2="130" y2="110" stroke="#475569" stroke-width="2" marker-end="url(#a1)" /><rect x="65" y="110" width="130" height="30" fill="#8b5cf6"/><text x="130" y="129" text-anchor="middle" fill="#fff">ĐTB = (T+V)/2</text><line x1="130" y1="140" x2="130" y2="160" stroke="#475569" stroke-width="2" marker-end="url(#a1)" /><polygon points="65,190 78,160 195,160 182,190" fill="#10b981"/><text x="130" y="179" text-anchor="middle" fill="#fff">In ĐTB</text><line x1="130" y1="190" x2="130" y2="210" stroke="#475569" stroke-width="2" marker-end="url(#a1)" /><rect x="75" y="210" width="110" height="30" rx="15" fill="#3b82f6"/><text x="130" y="229" text-anchor="middle" fill="#fff">Kết thúc</text></svg>
+                        <p style="font-size: 0.8em; font-weight:bold;" class="mt-4 text-blue-600">Bấm Next để mở Mô Phỏng <i class="fa-solid fa-arrow-right"></i></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= BÀI 1: THỰC HÀNH CANVAS ================= -->
+            <section class="center-text"><h2 style="text-align:center;border:none">Mô phỏng: Cấu trúc Tuần Tự</h2>
+<p class="center-text" style="text-align:center">Chạy thuật toán từng bước trên sơ đồ khối tương tác.</p>
+<button onclick="switchTab('tab-c1')" style="background:#4f46e5;color:#fff;border:0;border-radius:12px;padding:16px 32px;font-size:1.1em;font-weight:700;cursor:pointer;box-shadow:0 8px 16px rgba(0,0,0,.2)"><i class="fa-solid fa-play"></i>&nbsp; Mở mô phỏng</button></section><!-- ================= BÀI 2: LÝ THUYẾT ================= -->
+            <section>
+                <h2>2. Cấu trúc Rẽ nhánh (Selection)</h2>
+                <p>Máy tính đứng trước một "ngã ba đường". Nó dùng cấu trúc <strong>If - Else</strong> (Nếu - Thì) để kiểm tra Điều Kiện và quyết định đi theo nhánh nào.</p>
+                <div class="grid-2">
+                    <div class="info-box success fragment">
+                        <h4 class="green-text">Bài toán 2: Trụ ATM</h4>
+                        <p>Thuật toán kiểm tra số dư khi rút tiền.</p>
+                        <ol style="font-size: 0.85em;">
+                            <li>Nhập số tiền muốn rút.</li>
+                            <li><strong>(Hình thoi):</strong> Số dư >= Tiền rút?</li>
+                            <ul style="list-style-type: disc; margin-left: 20px;">
+                                <li><strong style="color:green">Nhánh ĐÚNG:</strong> Máy nhả tiền.</li>
+                                <li><strong style="color:red">Nhánh SAI:</strong> Báo "Không đủ tiền".</li>
+                            </ul>
+                            <li>Kết thúc giao dịch.</li>
+                        </ol>
+                    </div>
+                    <div class="center-text fragment">
+                        <svg viewBox="0 0 260 270" xmlns="http://www.w3.org/2000/svg" role="img" style="max-height:260px;background:#fff;border-radius:10px;padding:10px;font-family:Montserrat,Arial,sans-serif;font-size:12px;font-weight:600" aria-label="Sơ đồ khối rẽ nhánh"><defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><rect x="75" y="10" width="110" height="30" rx="15" fill="#3b82f6"/><text x="130" y="29" text-anchor="middle" fill="#fff">Bắt đầu</text><line x1="130" y1="40" x2="130" y2="58" stroke="#475569" stroke-width="2" marker-end="url(#a2)" /><polygon points="65,88 78,58 195,58 182,88" fill="#10b981"/><text x="130" y="77" text-anchor="middle" fill="#fff">Nhập tiền rút</text><line x1="130" y1="88" x2="130" y2="102" stroke="#475569" stroke-width="2" marker-end="url(#a2)" /><polygon points="130,102 192,130 130,158 68,130" fill="#f59e0b"/><text x="130" y="134" text-anchor="middle" fill="#fff" font-size="11">Số dư ≥ Rút?</text><line x1="68" y1="130" x2="40" y2="130" stroke="#475569" stroke-width="2" marker-end="url(#a2)" /><line x1="40" y1="130" x2="40" y2="170" stroke="#475569" stroke-width="2" marker-end="url(#a2)" /><text x="48" y="122" fill="#16a34a" font-size="11" font-weight="700">ĐÚNG</text><line x1="192" y1="130" x2="220" y2="130" stroke="#475569" stroke-width="2" marker-end="url(#a2)" /><line x1="220" y1="130" x2="220" y2="170" stroke="#475569" stroke-width="2" marker-end="url(#a2)" /><text x="196" y="122" fill="#e11d48" font-size="11" font-weight="700">SAI</text><rect x="0" y="170" width="80" height="30" fill="#8b5cf6"/><text x="40" y="189" text-anchor="middle" fill="#fff" font-size="11">Nhả tiền</text><rect x="180" y="170" width="80" height="30" fill="#e11d48"/><text x="220" y="189" text-anchor="middle" fill="#fff" font-size="11">Báo lỗi</text><line x1="40" y1="200" x2="40" y2="218" stroke="#475569" stroke-width="2" marker-end="url(#a2)" /><line x1="220" y1="200" x2="220" y2="218" stroke="#475569" stroke-width="2" marker-end="url(#a2)" /><line x1="40" y1="218" x2="220" y2="218" stroke="#475569" stroke-width="2"/><line x1="130" y1="218" x2="130" y2="232" stroke="#475569" stroke-width="2" marker-end="url(#a2)" /><rect x="75" y="232" width="110" height="30" rx="15" fill="#3b82f6"/><text x="130" y="251" text-anchor="middle" fill="#fff">Kết thúc</text></svg>
+                        <p style="font-size: 0.8em; font-weight:bold;" class="mt-4 text-emerald-600">Bấm Next để mở Mô Phỏng <i class="fa-solid fa-arrow-right"></i></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= BÀI 2: THỰC HÀNH CANVAS ================= -->
+            <section class="center-text"><h2 style="text-align:center;border:none">Mô phỏng: Cấu trúc Rẽ Nhánh</h2>
+<p class="center-text" style="text-align:center">Chạy thuật toán từng bước trên sơ đồ khối tương tác.</p>
+<button onclick="switchTab('tab-c2')" style="background:#059669;color:#fff;border:0;border-radius:12px;padding:16px 32px;font-size:1.1em;font-weight:700;cursor:pointer;box-shadow:0 8px 16px rgba(0,0,0,.2)"><i class="fa-solid fa-play"></i>&nbsp; Mở mô phỏng</button></section><!-- ================= BÀI 3: LÝ THUYẾT ================= -->
+            <section>
+                <h2>3. Cấu trúc Vòng lặp (Iteration/Loop)</h2>
+                <p>Khối điều kiện chỉ đạo máy tính lặp đi lặp lại một hành động cho đến khi điều kiện đó không còn đúng nữa.</p>
+                <div class="grid-2">
+                    <div class="info-box warning fragment">
+                        <h4 class="highlight-text">Bài toán 3: Mật khẩu</h4>
+                        <p>Mở khóa màn hình điện thoại.</p>
+                        <ol style="font-size: 0.8em;">
+                            <li><strong>(Nhập):</strong> Nhập mật khẩu.</li>
+                            <li><strong>(Hình thoi):</strong> Pass == 1234?</li>
+                            <ul style="list-style-type: disc; margin-left: 20px;">
+                                <li><strong style="color:green">Nhánh ĐÚNG:</strong> Mở khóa, Thoát.</li>
+                                <li><strong style="color:red">Nhánh SAI:</strong> Báo lỗi. <strong>Kéo mũi tên quay ngược lại Bước 1</strong> bắt người dùng nhập lại.</li>
+                            </ul>
+                        </ol>
+                        <p style="font-size: 0.8em; margin-top: 10px;"><em>*Bạn sẽ kẹt trong vòng lặp vô hạn nếu quên mật khẩu!</em></p>
+                    </div>
+                    <div class="center-text fragment">
+                        <svg viewBox="0 0 260 275" xmlns="http://www.w3.org/2000/svg" role="img" style="max-height:260px;background:#fff;border-radius:10px;padding:10px;font-family:Montserrat,Arial,sans-serif;font-size:12px;font-weight:600" aria-label="Sơ đồ khối vòng lặp"><defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><rect x="75" y="7" width="110" height="30" rx="15" fill="#3b82f6"/><text x="130" y="26" text-anchor="middle" fill="#fff">Bắt đầu</text><line x1="130" y1="37" x2="130" y2="55" stroke="#475569" stroke-width="2" marker-end="url(#a3)" /><polygon points="65,85 78,55 195,55 182,85" fill="#10b981"/><text x="130" y="74" text-anchor="middle" fill="#fff">Nhập mật khẩu</text><line x1="130" y1="85" x2="130" y2="102" stroke="#475569" stroke-width="2" marker-end="url(#a3)" /><polygon points="130,102 192,130 130,158 68,130" fill="#f59e0b"/><text x="130" y="134" text-anchor="middle" fill="#fff" font-size="11">Pass = 1234?</text><line x1="130" y1="158" x2="130" y2="190" stroke="#475569" stroke-width="2" marker-end="url(#a3)" /><text x="136" y="176" fill="#16a34a" font-size="11" font-weight="700">ĐÚNG</text><rect x="65" y="190" width="130" height="30" fill="#8b5cf6"/><text x="130" y="209" text-anchor="middle" fill="#fff">Mở khóa</text><line x1="130" y1="220" x2="130" y2="236" stroke="#475569" stroke-width="2" marker-end="url(#a3)" /><rect x="75" y="236" width="110" height="30" rx="15" fill="#3b82f6"/><text x="130" y="255" text-anchor="middle" fill="#fff">Kết thúc</text><path d="M192 130 H245 V70 H200" fill="none" stroke="#e11d48" stroke-width="2" marker-end="url(#a3)"/><text x="200" y="122" fill="#e11d48" font-size="11" font-weight="700">SAI</text><text x="248" y="105" fill="#e11d48" font-size="10" text-anchor="end" transform="rotate(0)">lặp lại</text></svg>
+                        <p style="font-size: 0.8em; font-weight:bold;" class="mt-4 text-red-600">Bấm Next để mở Mô Phỏng <i class="fa-solid fa-arrow-right"></i></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= BÀI 3: THỰC HÀNH CANVAS ================= -->
+            <section class="center-text"><h2 style="text-align:center;border:none">Mô phỏng: Cấu trúc Vòng Lặp</h2>
+<p class="center-text" style="text-align:center">Chạy thuật toán từng bước trên sơ đồ khối tương tác.</p>
+<button onclick="switchTab('tab-c3')" style="background:#2563eb;color:#fff;border:0;border-radius:12px;padding:16px 32px;font-size:1.1em;font-weight:700;cursor:pointer;box-shadow:0 8px 16px rgba(0,0,0,.2)"><i class="fa-solid fa-play"></i>&nbsp; Mở mô phỏng</button></section><!-- ==========================================
+                 PHẦN KẾT
+                 ========================================== -->
+            <section class="center-text">
+                <i class="fa-solid fa-laptop-code icon-large" style="font-size: 4em; color: #10b981;"></i>
+                <h2>TỔNG KẾT</h2>
+                <div class="info-box" style="display: inline-block; text-align: left; max-width: 800px; padding: 30px;">
+                    <ul style="font-size: 1.1em; line-height: 1.8;">
+                        <li><i class="fa-solid fa-check text-green-500 mr-2"></i> Máy tính không hoàn hảo, Lập trình viên phải làm chủ <strong>Sai số</strong>.</li>
+                        <li><i class="fa-solid fa-check text-green-500 mr-2"></i> <strong>Thuật toán</strong> phải rõ ràng từng bước và đúng thứ tự.</li>
+                        <li><i class="fa-solid fa-check text-green-500 mr-2"></i> Trước khi Code, hãy tư duy bằng <strong>Sơ đồ khối</strong>.</li>
+                        <li><i class="fa-solid fa-check text-green-500 mr-2"></i> Mọi bài toán đều giải quyết bằng: <strong>Tuần tự, Rẽ nhánh, Vòng lặp</strong>.</li>
+                    </ul>
+                </div>
+                <h3 style="margin-top: 30px; color: #1e3a8a;">HỎI ĐÁP (Q&A)</h3>
+            </section>
+
+        </div></div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: BÀI 1 (Tuần Tự - Tính ĐTB)          -->
+        <!-- ========================================== -->
+        <div id="tab-c1" class="tab-pane sim-pane">
+            <header class="bg-indigo-900 text-white p-4 shadow-md flex justify-between items-center shrink-0">
+                <div>
+                    <h1 class="text-xl font-bold"><i class="fa-solid fa-calculator mr-2"></i> Bài 1: Cấu trúc Tuần Tự</h1>
+                    <p class="text-indigo-200 text-sm">Thuật toán tính Điểm Trung Bình Toán, Văn</p>
+                </div>
+            </header>
+            <div class="flex-1 flex overflow-hidden sim-row">
+                <div class="flex-1 flex justify-center items-center p-6 canvas-container sim-canvas">
+                    <div class="bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-200">
+                        <canvas id="c1-canvas" width="600" height="650"></canvas>
+                    </div>
+                </div>
+                <div class="w-96 sim-side bg-white border-l border-slate-200 shadow-xl flex flex-col z-10 shrink-0">
+                    <div class="p-6 border-b border-slate-100">
+                        <h2 class="text-xl font-bold text-slate-800 mb-4">Bảng Điều Khiển</h2>
+                        <div class="space-y-4">
+                            <button id="c1-btn-start" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center pulse-indigo">
+                                <i class="fa-solid fa-play mr-2"></i> Bắt đầu chạy thuật toán
+                            </button>
+                            <div id="c1-input-controls" class="hidden bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <p class="text-sm font-semibold text-slate-700 mb-3"><i class="fa-solid fa-pen mr-1"></i> Yêu cầu nhập dữ liệu:</p>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Điểm Toán</label>
+                                        <input type="number" id="c1-toan" min="0" max="10" step="0.5" class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:border-indigo-500" placeholder="VD: 8.5">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Điểm Văn</label>
+                                        <input type="number" id="c1-van" min="0" max="10" step="0.5" class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:border-indigo-500" placeholder="VD: 7">
+                                    </div>
+                                    <button id="c1-btn-submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded transition duration-200 mt-2">
+                                        <i class="fa-solid fa-check mr-2"></i> Xác nhận nhập
+                                    </button>
+                                </div>
+                            </div>
+                            <button id="c1-btn-reset" class="hidden w-full bg-slate-600 hover:bg-slate-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center">
+                                <i class="fa-solid fa-rotate-right mr-2"></i> Chạy lại từ đầu
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 p-6 flex flex-col bg-slate-50 overflow-hidden">
+                        <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Nhật ký xử lý (Log)</h3>
+                        <div id="c1-log" class="flex-1 bg-slate-900 rounded-lg p-4 font-mono text-sm overflow-y-auto text-green-400 space-y-1 border border-slate-700 shadow-inner">
+                            <div class="text-slate-500">// Đang chờ lệnh...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: BÀI 2 (Rẽ Nhánh - ATM)              -->
+        <!-- ========================================== -->
+        <div id="tab-c2" class="tab-pane sim-pane">
+            <header class="bg-emerald-900 text-white p-4 shadow-md flex justify-between items-center shrink-0">
+                <div>
+                    <h1 class="text-xl font-bold"><i class="fa-solid fa-money-bill-transfer mr-2"></i> Bài 2: Cấu trúc Rẽ Nhánh (If-Else)</h1>
+                    <p class="text-emerald-200 text-sm">Hệ thống ATM Rút Tiền</p>
+                </div>
+                <div class="bg-emerald-800 px-4 py-2 rounded-lg border border-emerald-700 shadow-inner">
+                    <span class="text-emerald-300 text-sm font-semibold uppercase">Số dư tài khoản: </span>
+                    <span class="text-xl font-bold text-white ml-2">5.000.000 ₫</span>
+                </div>
+            </header>
+            <div class="flex-1 flex overflow-hidden sim-row">
+                <div class="flex-1 flex justify-center items-center p-6 canvas-container sim-canvas">
+                    <div class="bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-200">
+                        <canvas id="c2-canvas" width="700" height="650"></canvas>
+                    </div>
+                </div>
+                <div class="w-96 sim-side bg-white border-l border-slate-200 shadow-xl flex flex-col z-10 shrink-0">
+                    <div class="p-6 border-b border-slate-100">
+                        <h2 class="text-xl font-bold text-slate-800 mb-4">Bảng Điều Khiển</h2>
+                        <div class="space-y-4">
+                            <button id="c2-btn-start" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center pulse-emerald">
+                                <i class="fa-solid fa-credit-card mr-2"></i> Đút thẻ vào máy (Bắt đầu)
+                            </button>
+                            <div id="c2-input-controls" class="hidden bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <p class="text-sm font-semibold text-slate-700 mb-3"><i class="fa-solid fa-keyboard mr-1"></i> Yêu cầu nhập số tiền:</p>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Số tiền muốn rút (VNĐ)</label>
+                                        <input type="number" id="c2-amount" step="50000" class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:border-emerald-500 font-bold text-slate-800" placeholder="VD: 500000">
+                                    </div>
+                                    <button id="c2-btn-submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-200 mt-2">
+                                        <i class="fa-solid fa-check-to-slot mr-2"></i> Xác nhận rút
+                                    </button>
+                                    <div class="grid grid-cols-2 gap-2 mt-2">
+                                        <button id="c2-fast-1m" class="text-xs bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 py-1 rounded">1.000.000</button>
+                                        <button id="c2-fast-6m" class="text-xs bg-white border border-red-200 hover:bg-red-50 text-red-600 py-1 rounded">6.000.000 (Lỗi)</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button id="c2-btn-reset" class="hidden w-full bg-slate-600 hover:bg-slate-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center">
+                                <i class="fa-solid fa-rotate-right mr-2"></i> Giao dịch mới
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 p-6 flex flex-col bg-slate-50 overflow-hidden">
+                        <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Nhật ký hệ thống ATM</h3>
+                        <div id="c2-log" class="flex-1 bg-slate-900 rounded-lg p-4 font-mono text-sm overflow-y-auto text-green-400 space-y-1 border border-slate-700 shadow-inner">
+                            <div class="text-slate-500">// Hệ thống ATM sẵn sàng...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: BÀI 3 (Vòng Lặp - Mật khẩu)         -->
+        <!-- ========================================== -->
+        <div id="tab-c3" class="tab-pane sim-pane">
+            <header class="bg-blue-900 text-white p-4 shadow-md flex justify-between items-center shrink-0">
+                <div>
+                    <h1 class="text-xl font-bold"><i class="fa-solid fa-rotate-right mr-2"></i> Bài 3: Cấu trúc Vòng Lặp</h1>
+                    <p class="text-blue-200 text-sm">Thuật toán mở khóa màn hình điện thoại</p>
+                </div>
+            </header>
+            <div class="flex-1 flex overflow-hidden sim-row">
+                <div class="flex-1 flex justify-center items-center p-6 canvas-container sim-canvas">
+                    <div class="bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-200">
+                        <canvas id="c3-canvas" width="800" height="600"></canvas>
+                    </div>
+                </div>
+                <div class="w-96 sim-side bg-white border-l border-slate-200 shadow-xl flex flex-col z-10 shrink-0">
+                    <div class="p-6 border-b border-slate-100">
+                        <h2 class="text-xl font-bold text-slate-800 mb-4">Bảng Điều Khiển</h2>
+                        <div class="space-y-3">
+                            <button id="c3-btn-start" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center pulse-blue">
+                                <i class="fa-solid fa-power-off mr-2"></i> Bật màn hình (Bắt đầu)
+                            </button>
+                            <div id="c3-input-controls" class="hidden space-y-3 mt-4 pt-4 border-t border-slate-200">
+                                <p class="text-sm font-semibold text-slate-600 mb-2">Hệ thống yêu cầu nhập mật khẩu:</p>
+                                <button id="c3-btn-wrong" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                                    <i class="fa-solid fa-xmark mr-2"></i> Nhập sai (0000)
+                                </button>
+                                <button id="c3-btn-correct" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                                    <i class="fa-solid fa-check mr-2"></i> Nhập đúng (1234)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-1 p-6 flex flex-col bg-slate-50 overflow-hidden">
+                        <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Nhật ký hệ thống (Log)</h3>
+                        <div id="c3-log" class="flex-1 bg-slate-900 rounded-lg p-4 font-mono text-sm overflow-y-auto text-green-400 space-y-1 border border-slate-700 shadow-inner">
+                            <div class="text-slate-500">// Hệ thống đã sẵn sàng...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.js"></script>
+    <script>
+        function deckSize(){ return (window.innerWidth < 900 && window.innerHeight > window.innerWidth) ? {width:720,height:1100} : {width:1280,height:720}; }
+        window.deck = new Reveal(document.getElementById('deck'), Object.assign({
+            embedded: true, keyboardCondition: 'focused', margin: 0.04, minScale: 0.2,
+            controls: true, progress: true, center: true, hash: false, touch: true,
+            transition: 'slide', slideNumber: 'c/t'
+        }, deckSize()));
+        deck.initialize();
+        window.addEventListener('resize', function(){ deck.configure(deckSize()); deck.layout(); });
+    </script>
+    <!-- Quản lý Chuyển Tab -->
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active');
+            if (tabId === 'tab-slides' && window.deck) { deck.layout(); document.getElementById('deck').focus(); }
+        }
+    </script>
+
+    
+
+    <!-- ====================================================================== -->
+    <!-- LOGIC BÀI 1: TÍNH ĐIỂM TRUNG BÌNH (Tuần Tự)                            -->
+    <!-- ====================================================================== -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('c1-canvas');
+            const ctx = canvas.getContext('2d');
+            const logContainer = document.getElementById('c1-log');
+            
+            const btnStart = document.getElementById('c1-btn-start');
+            const inputControls = document.getElementById('c1-input-controls');
+            const btnSubmit = document.getElementById('c1-btn-submit');
+            const btnReset = document.getElementById('c1-btn-reset');
+            const inputToan = document.getElementById('c1-toan');
+            const inputVan = document.getElementById('c1-van');
+
+            let currentState = 'IDLE'; 
+            const nodes = {
+                START:   { type: 'oval',          cx: 300, cy: 80,  w: 140, h: 50, text: 'Bắt đầu' },
+                INPUT:   { type: 'parallelogram', cx: 300, cy: 200, w: 200, h: 50, text: 'Nhập Điểm Toán, Văn' },
+                PROCESS: { type: 'rectangle',     cx: 300, cy: 320, w: 220, h: 60, text: 'Tính ĐTB = (T+V)/2' },
+                OUTPUT:  { type: 'parallelogram', cx: 300, cy: 440, w: 200, h: 50, text: 'In kết quả (ĐTB)' },
+                END:     { type: 'oval',          cx: 300, cy: 560, w: 140, h: 50, text: 'Kết thúc' }
+            };
+
+            function addLog(message, type = 'info') {
+                const el = document.createElement('div');
+                let colorClass = 'text-blue-300';
+                if (type === 'error') colorClass = 'text-red-400';
+                if (type === 'success') colorClass = 'text-green-400';
+                if (type === 'calc') colorClass = 'text-yellow-300 font-bold';
+                el.innerHTML = `<span class="text-slate-500">[${new Date().toLocaleTimeString()}]</span> <span class="${colorClass}">${message}</span>`;
+                logContainer.appendChild(el);
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
+
+            function setStyle(isActive) {
+                if (isActive) {
+                    ctx.lineWidth = 3; ctx.strokeStyle = '#ea580c'; ctx.fillStyle = '#fff7ed';
+                    ctx.shadowColor = 'rgba(234, 88, 12, 0.4)'; ctx.shadowBlur = 15; ctx.textColor = '#9a3412';
+                } else {
+                    ctx.lineWidth = 2; ctx.strokeStyle = '#4f46e5'; ctx.fillStyle = '#eef2ff';
+                    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.textColor = '#312e81';
+                }
+            }
+
+            function drawText(text, cx, cy, color) {
+                ctx.font = '600 14px Montserrat'; ctx.fillStyle = color;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy);
+            }
+
+            function drawOval(cx, cy, w, h, text, isActive) {
+                setStyle(isActive); ctx.beginPath(); ctx.ellipse(cx, cy, w/2, h/2, 0, 0, 2 * Math.PI);
+                ctx.fill(); ctx.stroke(); drawText(text, cx, cy, ctx.textColor);
+            }
+
+            function drawParallelogram(cx, cy, w, h, text, isActive) {
+                setStyle(isActive); const offset = 20; ctx.beginPath();
+                ctx.moveTo(cx - w/2 + offset, cy - h/2); ctx.lineTo(cx + w/2, cy - h/2);
+                ctx.lineTo(cx + w/2 - offset, cy + h/2); ctx.lineTo(cx - w/2, cy + h/2);
+                ctx.closePath(); ctx.fill(); ctx.stroke(); drawText(text, cx, cy, ctx.textColor);
+            }
+            
+            function drawRectangle(cx, cy, w, h, text, isActive) {
+                setStyle(isActive); ctx.beginPath(); ctx.rect(cx - w/2, cy - h/2, w, h);
+                ctx.fill(); ctx.stroke(); drawText(text, cx, cy, ctx.textColor);
+            }
+
+            function drawArrow(fromX, fromY, toX, toY) {
+                ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(fromX, fromY); ctx.lineTo(toX, toY);
+                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+                const angle = Math.atan2(toY - fromY, toX - fromX); const headlen = 10;
+                ctx.beginPath(); ctx.moveTo(toX, toY);
+                ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+                ctx.closePath(); ctx.fillStyle = '#94a3b8'; ctx.fill();
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawArrow(nodes.START.cx, nodes.START.cy + nodes.START.h/2, nodes.INPUT.cx, nodes.INPUT.cy - nodes.INPUT.h/2);
+                drawArrow(nodes.INPUT.cx, nodes.INPUT.cy + nodes.INPUT.h/2, nodes.PROCESS.cx, nodes.PROCESS.cy - nodes.PROCESS.h/2);
+                drawArrow(nodes.PROCESS.cx, nodes.PROCESS.cy + nodes.PROCESS.h/2, nodes.OUTPUT.cx, nodes.OUTPUT.cy - nodes.OUTPUT.h/2);
+                drawArrow(nodes.OUTPUT.cx, nodes.OUTPUT.cy + nodes.OUTPUT.h/2, nodes.END.cx, nodes.END.cy - nodes.END.h/2);
+
+                for (let key in nodes) {
+                    const n = nodes[key]; const isActive = (key === currentState);
+                    if (n.type === 'oval') drawOval(n.cx, n.cy, n.w, n.h, n.text, isActive);
+                    else if (n.type === 'parallelogram') drawParallelogram(n.cx, n.cy, n.w, n.h, n.text, isActive);
+                    else if (n.type === 'rectangle') drawRectangle(n.cx, n.cy, n.w, n.h, n.text, isActive);
+                }
+                requestAnimationFrame(render);
+            }
+            render();
+
+            function changeState(newState, delay = 0, callback = null) {
+                setTimeout(() => { currentState = newState; if(callback) callback(); }, delay);
+            }
+
+            btnStart.addEventListener('click', () => {
+                logContainer.innerHTML = ''; addLog('Khởi chạy chương trình...');
+                btnStart.classList.add('hidden'); btnStart.classList.remove('pulse-indigo');
+                currentState = 'START'; addLog('> Thực thi khối [BẮT ĐẦU]');
+                changeState('INPUT', 1200, () => {
+                    addLog('> Khối [NHẬP DỮ LIỆU]: Chờ người dùng...'); inputControls.classList.remove('hidden');
+                });
+            });
+
+            btnSubmit.addEventListener('click', () => {
+                const valToan = parseFloat(inputToan.value); const valVan = parseFloat(inputVan.value);
+                if (isNaN(valToan) || isNaN(valVan) || valToan<0 || valToan>10 || valVan<0 || valVan>10) {
+                    addLog('!! Lỗi: Vui lòng nhập điểm hợp lệ (0-10)', 'error'); return;
+                }
+                inputControls.classList.add('hidden'); addLog(`Đã nhận input -> Toán: ${valToan}, Văn: ${valVan}`, 'info');
+                changeState('PROCESS', 500, () => {
+                    addLog('> Khối [TÍNH TOÁN]: CPU đang xử lý...');
+                    const diemTB = (valToan + valVan) / 2;
+                    changeState('PROCESS', 1500, () => {
+                        addLog(`>> Công thức: (${valToan} + ${valVan}) / 2 = ${diemTB.toFixed(1)}`, 'calc');
+                        nodes.PROCESS.text = `ĐTB = ${diemTB.toFixed(1)}`;
+                        changeState('OUTPUT', 1000, () => {
+                            addLog(`> Khối [IN KẾT QUẢ]: Hiển thị ra màn hình`, 'info');
+                            nodes.OUTPUT.text = `In: ${diemTB.toFixed(1)}`;
+                            addLog(`* KẾT QUẢ ĐTB: ${diemTB.toFixed(1)} *`, 'success');
+                            changeState('END', 1500, () => {
+                                addLog('> Thực thi khối [KẾT THÚC]', 'info'); addLog('=== Hoàn tất ===', 'success');
+                                btnReset.classList.remove('hidden');
+                            });
+                        });
+                    });
+                });
+            });
+
+            btnReset.addEventListener('click', () => {
+                currentState = 'IDLE'; btnReset.classList.add('hidden'); btnStart.classList.remove('hidden'); btnStart.classList.add('pulse-indigo');
+                inputToan.value = ''; inputVan.value = ''; nodes.PROCESS.text = 'Tính ĐTB = (T+V)/2'; nodes.OUTPUT.text = 'In kết quả (ĐTB)';
+                logContainer.innerHTML = '<div class="text-slate-500">// Đang chờ lệnh...</div>';
+            });
+        })();
+    </script>
+
+    <!-- ====================================================================== -->
+    <!-- LOGIC BÀI 2: MÁY ATM (Rẽ Nhánh)                                        -->
+    <!-- ====================================================================== -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('c2-canvas');
+            const ctx = canvas.getContext('2d');
+            const logContainer = document.getElementById('c2-log');
+            
+            const btnStart = document.getElementById('c2-btn-start');
+            const inputControls = document.getElementById('c2-input-controls');
+            const btnSubmit = document.getElementById('c2-btn-submit');
+            const btnReset = document.getElementById('c2-btn-reset');
+            const inputAmount = document.getElementById('c2-amount');
+            const btnFast1M = document.getElementById('c2-fast-1m');
+            const btnFast6M = document.getElementById('c2-fast-6m');
+
+            const ACCOUNT_BALANCE = 5000000;
+            let currentState = 'IDLE'; 
+
+            const nodes = {
+                START:    { type: 'oval',          cx: 350, cy: 60,  w: 140, h: 50, text: 'Bắt đầu' },
+                INPUT:    { type: 'parallelogram', cx: 350, cy: 160, w: 200, h: 50, text: 'Nhập tiền rút' },
+                CHECK:    { type: 'diamond',       cx: 350, cy: 280, w: 220, h: 80, text: 'Số dư >= Tiền rút?' },
+                DISPENSE: { type: 'parallelogram', cx: 170, cy: 420, w: 180, h: 50, text: 'Máy nhả tiền' },
+                ERROR:    { type: 'parallelogram', cx: 530, cy: 420, w: 200, h: 50, text: 'In "Lỗi số dư"' },
+                END:      { type: 'oval',          cx: 350, cy: 560, w: 140, h: 50, text: 'Kết thúc' }
+            };
+
+            const formatMoney = (amount) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+
+            btnFast1M.onclick = () => inputAmount.value = 1000000;
+            btnFast6M.onclick = () => inputAmount.value = 6000000;
+
+            function addLog(message, type = 'info') {
+                const el = document.createElement('div');
+                let colorClass = 'text-blue-300';
+                if (type === 'error') colorClass = 'text-red-400';
+                if (type === 'success') colorClass = 'text-green-400';
+                if (type === 'warn') colorClass = 'text-yellow-400 font-bold';
+                el.innerHTML = `<span class="text-slate-500">[${new Date().toLocaleTimeString()}]</span> <span class="${colorClass}">${message}</span>`;
+                logContainer.appendChild(el); logContainer.scrollTop = logContainer.scrollHeight;
+            }
+
+            function setStyle(isActive) {
+                if (isActive) {
+                    ctx.lineWidth = 3; ctx.strokeStyle = '#ea580c'; ctx.fillStyle = '#fff7ed';
+                    ctx.shadowColor = 'rgba(234, 88, 12, 0.4)'; ctx.shadowBlur = 15; ctx.textColor = '#9a3412';
+                } else {
+                    ctx.lineWidth = 2; ctx.strokeStyle = '#059669'; ctx.fillStyle = '#ecfdf5';
+                    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.textColor = '#065f46';
+                }
+            }
+
+            function drawText(text, cx, cy, color) {
+                ctx.font = '600 14px Montserrat'; ctx.fillStyle = color;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy);
+            }
+
+            function drawOval(cx, cy, w, h, text, isActive) {
+                setStyle(isActive); ctx.beginPath(); ctx.ellipse(cx, cy, w/2, h/2, 0, 0, 2 * Math.PI);
+                ctx.fill(); ctx.stroke(); drawText(text, cx, cy, ctx.textColor);
+            }
+
+            function drawParallelogram(cx, cy, w, h, text, isActive) {
+                setStyle(isActive); const offset = 20; ctx.beginPath();
+                ctx.moveTo(cx - w/2 + offset, cy - h/2); ctx.lineTo(cx + w/2, cy - h/2);
+                ctx.lineTo(cx + w/2 - offset, cy + h/2); ctx.lineTo(cx - w/2, cy + h/2);
+                ctx.closePath(); ctx.fill(); ctx.stroke(); drawText(text, cx, cy, ctx.textColor);
+            }
+            
+            function drawDiamond(cx, cy, w, h, text, isActive) {
+                setStyle(isActive); ctx.beginPath();
+                ctx.moveTo(cx, cy - h/2); ctx.lineTo(cx + w/2, cy); ctx.lineTo(cx, cy + h/2); ctx.lineTo(cx - w/2, cy);
+                ctx.closePath(); ctx.fill(); ctx.stroke(); drawText(text, cx, cy, ctx.textColor);
+            }
+
+            function drawPathWithArrow(points, text = "", textX = 0, textY = 0, textColor = "") {
+                ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+                for(let i=1; i<points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+
+                const last = points[points.length-1]; const prev = points[points.length-2];
+                const angle = Math.atan2(last.y - prev.y, last.x - prev.x); const headlen = 10;
+                ctx.beginPath(); ctx.moveTo(last.x, last.y);
+                ctx.lineTo(last.x - headlen * Math.cos(angle - Math.PI / 6), last.y - headlen * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(last.x - headlen * Math.cos(angle + Math.PI / 6), last.y - headlen * Math.sin(angle + Math.PI / 6));
+                ctx.closePath(); ctx.fillStyle = '#94a3b8'; ctx.fill();
+
+                if (text) {
+                    ctx.font = 'bold 14px Open Sans'; ctx.textAlign = 'center';
+                    const tw = ctx.measureText(text).width;
+                    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(textX - tw/2 - 2, textY - 10, tw + 4, 20);
+                    ctx.fillStyle = textColor; ctx.fillText(text, textX, textY + 2);
+                }
+            }
+
+            function drawLineNoArrow(points) {
+                ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+                for(let i=1; i<points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                drawPathWithArrow([{x:350, y:85}, {x:350, y:135}]);
+                drawPathWithArrow([{x:350, y:185}, {x:350, y:240}]);
+                drawPathWithArrow([{x:240, y:280}, {x:170, y:280}, {x:170, y:395}], "ĐÚNG", 205, 270, "#16a34a");
+                drawPathWithArrow([{x:460, y:280}, {x:530, y:280}, {x:530, y:395}], "SAI", 495, 270, "#dc2626");
+
+                drawLineNoArrow([{x:170, y:445}, {x:170, y:510}, {x:350, y:510}]);
+                drawLineNoArrow([{x:530, y:445}, {x:530, y:510}, {x:350, y:510}]);
+                drawPathWithArrow([{x:350, y:510}, {x:350, y:535}]);
+
+                for (let key in nodes) {
+                    const n = nodes[key]; const isActive = (key === currentState);
+                    if (n.type === 'oval') drawOval(n.cx, n.cy, n.w, n.h, n.text, isActive);
+                    else if (n.type === 'parallelogram') drawParallelogram(n.cx, n.cy, n.w, n.h, n.text, isActive);
+                    else if (n.type === 'diamond') drawDiamond(n.cx, n.cy, n.w, n.h, n.text, isActive);
+                }
+                requestAnimationFrame(render);
+            }
+            render();
+
+            function changeState(newState, delay = 0, callback = null) {
+                setTimeout(() => { currentState = newState; if(callback) callback(); }, delay);
+            }
+
+            btnStart.addEventListener('click', () => {
+                logContainer.innerHTML = ''; addLog('Đã đọc thẻ ATM...');
+                btnStart.classList.add('hidden'); btnStart.classList.remove('pulse-emerald');
+                currentState = 'START'; addLog('> Thực thi khối [BẮT ĐẦU]');
+                changeState('INPUT', 1200, () => {
+                    addLog('> Khối [NHẬP TIỀN]: Chờ khách nhập...'); inputControls.classList.remove('hidden');
+                });
+            });
+
+            btnSubmit.addEventListener('click', () => {
+                const amount = parseFloat(inputAmount.value);
+                if (isNaN(amount) || amount <= 0) { addLog('!! Lỗi: Nhập tiền không hợp lệ', 'error'); return; }
+                inputControls.classList.add('hidden'); addLog(`Yêu cầu rút: ${formatMoney(amount)}`, 'info');
+
+                changeState('CHECK', 1000, () => {
+                    addLog('> Khối [ĐIỀU KIỆN]: Kiểm tra số dư...');
+                    changeState('CHECK', 1500, () => {
+                        const checkLogic = ACCOUNT_BALANCE >= amount;
+                        addLog(`>> So sánh: ${formatMoney(ACCOUNT_BALANCE)} >= ${formatMoney(amount)} ? => ${checkLogic ? 'ĐÚNG' : 'SAI'}`, 'warn');
+                        
+                        if (checkLogic) {
+                            changeState('DISPENSE', 1500, () => {
+                                addLog('> Nhánh ĐÚNG -> [NHẢ TIỀN]', 'success'); addLog(`* Đang đếm: ${formatMoney(amount)} *`, 'success');
+                                changeState('END', 2500, () => {
+                                    addLog('> [KẾT THÚC]', 'info'); addLog('=== Giao dịch thành công ===', 'success'); btnReset.classList.remove('hidden');
+                                });
+                            });
+                        } else {
+                            changeState('ERROR', 1500, () => {
+                                addLog('> Nhánh SAI -> [IN LỖI]', 'error'); addLog(`* Không đủ số dư! *`, 'error');
+                                changeState('END', 2500, () => {
+                                    addLog('> [KẾT THÚC]', 'info'); addLog('=== Giao dịch thất bại ===', 'error'); btnReset.classList.remove('hidden');
+                                });
+                            });
+                        }
+                    });
+                });
+            });
+
+            btnReset.addEventListener('click', () => {
+                currentState = 'IDLE'; btnReset.classList.add('hidden'); btnStart.classList.remove('hidden'); btnStart.classList.add('pulse-emerald');
+                inputAmount.value = ''; logContainer.innerHTML = '<div class="text-slate-500">// Hệ thống ATM sẵn sàng...</div>';
+            });
+        })();
+    </script>
+
+    <!-- ====================================================================== -->
+    <!-- LOGIC BÀI 3: MỞ KHÓA ĐIỆN THOẠI (Vòng Lặp)                             -->
+    <!-- ====================================================================== -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('c3-canvas');
+            const ctx = canvas.getContext('2d');
+            const logContainer = document.getElementById('c3-log');
+            
+            const btnStart = document.getElementById('c3-btn-start');
+            const inputControls = document.getElementById('c3-input-controls');
+            const btnWrong = document.getElementById('c3-btn-wrong');
+            const btnCorrect = document.getElementById('c3-btn-correct');
+
+            let currentState = 'IDLE'; 
+
+            const nodes = {
+                START:   { type: 'oval', cx: 300, cy: 60, w: 140, h: 50, text: 'Bắt đầu' },
+                INPUT:   { type: 'parallelogram', cx: 300, cy: 180, w: 180, h: 50, text: 'Nhập mật khẩu' },
+                CHECK:   { type: 'diamond', cx: 300, cy: 330, w: 200, h: 90, text: 'Mật khẩu == 1234?' },
+                SUCCESS: { type: 'parallelogram', cx: 300, cy: 480, w: 200, h: 50, text: 'Mở khóa thành công' },
+                END:     { type: 'oval', cx: 300, cy: 560, w: 140, h: 50, text: 'Kết thúc' },
+                ERROR:   { type: 'parallelogram', cx: 600, cy: 330, w: 180, h: 50, text: 'Thông báo sai' }
+            };
+
+            function addLog(message, type = 'info') {
+                const el = document.createElement('div');
+                let colorClass = 'text-blue-300';
+                if (type === 'error') colorClass = 'text-red-400';
+                if (type === 'success') colorClass = 'text-green-400';
+                el.innerHTML = `<span class="text-slate-500">[${new Date().toLocaleTimeString()}]</span> <span class="${colorClass}">${message}</span>`;
+                logContainer.appendChild(el); logContainer.scrollTop = logContainer.scrollHeight;
+            }
+
+            function setStyle(isActive) {
+                if (isActive) {
+                    ctx.lineWidth = 3; ctx.strokeStyle = '#ea580c'; ctx.fillStyle = '#fff7ed';
+                    ctx.shadowColor = 'rgba(234, 88, 12, 0.4)'; ctx.shadowBlur = 15; ctx.textColor = '#9a3412';
+                } else {
+                    ctx.lineWidth = 2; ctx.strokeStyle = '#3b82f6'; ctx.fillStyle = '#eff6ff';
+                    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.textColor = '#1e3a8a';
+                }
+            }
+
+            function drawText(text, cx, cy, color) {
+                ctx.font = '600 14px Montserrat'; ctx.fillStyle = color;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy);
+            }
+
+            function drawOval(cx, cy, w, h, text, isActive) {
+                setStyle(isActive); ctx.beginPath(); ctx.ellipse(cx, cy, w/2, h/2, 0, 0, 2 * Math.PI);
+                ctx.fill(); ctx.stroke(); drawText(text, cx, cy, ctx.textColor);
+            }
+
+            function drawParallelogram(cx, cy, w, h, text, isActive) {
+                setStyle(isActive); const offset = 20; ctx.beginPath();
+                ctx.moveTo(cx - w/2 + offset, cy - h/2); ctx.lineTo(cx + w/2, cy - h/2);
+                ctx.lineTo(cx + w/2 - offset, cy + h/2); ctx.lineTo(cx - w/2, cy + h/2);
+                ctx.closePath(); ctx.fill(); ctx.stroke(); drawText(text, cx, cy, ctx.textColor);
+            }
+
+            function drawDiamond(cx, cy, w, h, text, isActive) {
+                setStyle(isActive); ctx.beginPath();
+                ctx.moveTo(cx, cy - h/2); ctx.lineTo(cx + w/2, cy); ctx.lineTo(cx, cy + h/2); ctx.lineTo(cx - w/2, cy);
+                ctx.closePath(); ctx.fill(); ctx.stroke(); drawText(text, cx, cy, ctx.textColor);
+            }
+
+            function drawArrow(fromX, fromY, toX, toY, text = "") {
+                ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(fromX, fromY); ctx.lineTo(toX, toY);
+                ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+                
+                const angle = Math.atan2(toY - fromY, toX - fromX); const headlen = 10;
+                ctx.beginPath(); ctx.moveTo(toX, toY);
+                ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+                ctx.closePath(); ctx.fillStyle = '#64748b'; ctx.fill();
+
+                if (text) {
+                    ctx.font = 'bold 14px Open Sans'; ctx.fillStyle = text === 'ĐÚNG' ? '#16a34a' : '#dc2626';
+                    ctx.textAlign = 'left'; ctx.fillText(text, (fromX + toX) / 2 + 10, (fromY + toY) / 2 - 5);
+                }
+            }
+
+            function drawLoopArrow(startX, startY, endX, endY) {
+                ctx.shadowBlur = 0; ctx.beginPath();
+                ctx.moveTo(startX, startY); ctx.lineTo(startX, endY); ctx.lineTo(endX, endY);
+                ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+
+                const headlen = 10; ctx.beginPath(); ctx.moveTo(endX, endY);
+                ctx.lineTo(endX + headlen * Math.cos(Math.PI / 6), endY - headlen * Math.sin(Math.PI / 6));
+                ctx.lineTo(endX + headlen * Math.cos(-Math.PI / 6), endY - headlen * Math.sin(-Math.PI / 6));
+                ctx.closePath(); ctx.fillStyle = '#64748b'; ctx.fill();
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                drawArrow(nodes.START.cx, nodes.START.cy + nodes.START.h/2, nodes.INPUT.cx, nodes.INPUT.cy - nodes.INPUT.h/2);
+                drawArrow(nodes.INPUT.cx, nodes.INPUT.cy + nodes.INPUT.h/2, nodes.CHECK.cx, nodes.CHECK.cy - nodes.CHECK.h/2);
+                drawArrow(nodes.CHECK.cx, nodes.CHECK.cy + nodes.CHECK.h/2, nodes.SUCCESS.cx, nodes.SUCCESS.cy - nodes.SUCCESS.h/2, "ĐÚNG");
+                drawArrow(nodes.SUCCESS.cx, nodes.SUCCESS.cy + nodes.SUCCESS.h/2, nodes.END.cx, nodes.END.cy - nodes.END.h/2);
+                drawArrow(nodes.CHECK.cx + nodes.CHECK.w/2, nodes.CHECK.cy, nodes.ERROR.cx - nodes.ERROR.w/2 + 20, nodes.ERROR.cy, "SAI");
+                drawLoopArrow(nodes.ERROR.cx, nodes.ERROR.cy - nodes.ERROR.h/2, nodes.INPUT.cx + nodes.INPUT.w/2, nodes.INPUT.cy);
+
+                for (let key in nodes) {
+                    const n = nodes[key]; const isActive = (key === currentState);
+                    if (n.type === 'oval') drawOval(n.cx, n.cy, n.w, n.h, n.text, isActive);
+                    else if (n.type === 'parallelogram') drawParallelogram(n.cx, n.cy, n.w, n.h, n.text, isActive);
+                    else if (n.type === 'diamond') drawDiamond(n.cx, n.cy, n.w, n.h, n.text, isActive);
+                }
+                requestAnimationFrame(render);
+            }
+            render();
+
+            function changeState(newState, delay = 0, callback = null) {
+                setTimeout(() => { currentState = newState; if(callback) callback(); }, delay);
+            }
+
+            btnStart.addEventListener('click', () => {
+                logContainer.innerHTML = ''; addLog('Đã bật nguồn thiết bị...');
+                btnStart.classList.add('hidden'); btnStart.classList.remove('pulse-blue');
+                currentState = 'START'; addLog('> Vào điểm [BẮT ĐẦU]');
+                changeState('INPUT', 1500, () => {
+                    addLog('> Chuyển sang khối [NHẬP MẬT KHẨU]'); inputControls.classList.remove('hidden');
+                });
+            });
+
+            function handleInput(isCorrect) {
+                inputControls.classList.add('hidden');
+                const passEntered = isCorrect ? '1234' : '0000';
+                addLog(`Người dùng nhập: ${passEntered}`, 'info');
+
+                changeState('CHECK', 500, () => {
+                    addLog(`> Kiểm tra điều kiện: ${passEntered} == 1234?`);
+                    if (isCorrect) {
+                        changeState('SUCCESS', 1500, () => {
+                            addLog('> ĐÚNG! Chuyển sang nhánh [MỞ KHÓA]', 'success');
+                            changeState('END', 1500, () => {
+                                addLog('> Hoàn tất. Điện thoại đã mở.', 'success');
+                                setTimeout(() => { alert("Mô phỏng thành công! Hệ thống sẽ khởi động lại."); resetSim(); }, 800);
+                            });
+                        });
+                    } else {
+                        changeState('ERROR', 1500, () => {
+                            addLog('> SAI! Chuyển sang nhánh [THÔNG BÁO SAI]', 'error');
+                            addLog('!! BẮT ĐẦU VÒNG LẶP !! Kéo ngược lại ô Nhập.', 'error');
+                            changeState('INPUT', 1500, () => {
+                                addLog('> Đã quay lại khối [NHẬP MẬT KHẨU]'); inputControls.classList.remove('hidden');
+                            });
+                        });
+                    }
+                });
+            }
+
+            btnWrong.addEventListener('click', () => handleInput(false));
+            btnCorrect.addEventListener('click', () => handleInput(true));
+
+            function resetSim() {
+                currentState = 'IDLE'; btnStart.classList.remove('hidden'); btnStart.classList.add('pulse-blue');
+                inputControls.classList.add('hidden'); logContainer.innerHTML = '<div class="text-slate-500">// Hệ thống đã sẵn sàng...</div>';
+            }
+        })();
+    </script>
+</body>
+</html>
